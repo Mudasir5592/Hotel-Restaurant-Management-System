@@ -1,0 +1,121 @@
+Hotel Desk | December 17, 2026 | Windows x64
+Release build using SDK 10.0.401, .NET 10 and MySqlConnector 2.5.0
+MySQL Community 8.4.13.1 | local loopback with certificate authority verification
+
+The 60 in-memory checks exercise domain classes. The 42 workflow checks use Windows Forms controls and direct database operations together. They used an isolated database seeded with the original fictional records. The payment dialog choices were supplied programmatically. This is not a manual test of every possible click.
+
+The first 37 workflow checks passed. After introducing bill details and amount-limit checks, all 42 passed. After restarting MySQL, the new paid invoice was still Rs 5,750.75. The practice database had no orders without lines. The main sample invoice was still Rs 7,000. No production data was used.
+
+The published EXE launched with MySQL initially stopped, started the server, connected to the existing database and rendered all six screens in diagnostic mode. The private test account and practice database were removed.
+
+CORE CHECKS
+PASS  Hotel and restaurant refer to each other
+PASS  Leading phone zeros preserved
+PASS  Guest updated
+PASS  Blank phone
+PASS  Invalid edit leaves guest unchanged
+PASS  Duplicate room label
+PASS  Duplicate room ID
+PASS  Zero room rate
+PASS  Fraction smaller than one paisa
+PASS  Same day checkout
+PASS  Reversed dates
+PASS  Two nights
+PASS  Room ID and door number differ
+PASS  Partial overlap
+PASS  Containing dates overlap
+PASS  Same dates overlap
+PASS  Earlier adjacent stay allowed
+PASS  Next guest may arrive on checkout
+PASS  Different room is free
+PASS  Failed reservations add no rows
+PASS  Active on arrival only until departure
+PASS  Before arrival
+PASS  On checkout day
+PASS  Zero first quantity
+PASS  No empty food order saved
+PASS  Negative menu price
+PASS  Duplicate menu ID
+PASS  Repeated item merged
+PASS  Correct line amount
+PASS  Negative extra quantity
+PASS  Duplicate order ID
+PASS  Wrong restaurant
+PASS  Booking keeps nightly price
+PASS  Line keeps sale price
+PASS  Changed price requires new order
+PASS  Room override
+PASS  Food override
+PASS  Early invoice
+PASS  Room 104 total
+PASS  Unpaid by default
+PASS  Payment recorded
+PASS  Duplicate invoice
+PASS  No orders after invoice
+PASS  No changes to billed order
+PASS  New rate, room only
+PASS  Two orders plus one room charge
+PASS  Previous invoice unchanged
+PASS  Order line belongs to the right order
+PASS  Billed line cannot change internally
+PASS  Hotel name too long
+PASS  Location too long
+PASS  Restaurant name too long
+PASS  Long room number
+PASS  Long phone
+PASS  Menu label too long
+PASS  Excess menu precision
+PASS  Rejected menu edits preserve price
+PASS  Total outside DECIMAL range
+PASS  Failed checkout leaves no invoice
+PASS  Leap day and exact decimal bill
+
+WINDOWS FORMS AND MYSQL CHECKS
+PASS Guest name required
+PASS Reject invalid phone
+PASS Save guest with apostrophe
+PASS Edit guest and preserve leading zero
+PASS Reject duplicate room
+PASS Reject negative price
+PASS Save room
+PASS Edit room
+PASS Reject excessive price precision
+PASS Save menu item
+PASS Edit menu item
+PASS No rooms offered for zero nights
+PASS Save reservation
+PASS Overlapping room excluded
+PASS Adjacent stay allowed
+PASS Overlap rechecked on save
+PASS Changed rate requires review
+PASS Reject empty order
+PASS Remove unsaved item
+PASS Merge repeated item
+PASS Persist both order lines
+PASS No food on departure day
+PASS No food before arrival
+PASS Reject zero quantity
+PASS Second order stored
+PASS Changed menu price rejected
+PASS Original room and menu prices preserved
+PASS Early checkout rejected
+PASS Changed bill requires review
+PASS Issue combined invoice
+PASS Duplicate invoice rejected
+PASS Reject backdated food after checkout
+PASS Cancel payment leaves invoice unchanged
+PASS Mark invoice paid
+PASS Bill shows original prices after edits
+PASS Reject duplicate payment
+PASS Room-only checkout
+PASS Original sample bill unchanged
+PASS Read original saved invoice
+PASS Prevent unbillable stay
+PASS Prevent unbillable order
+PASS Failed order fully rolled back
+
+Total per suite: 60/60 and 42/42. No tests on another PC or fresh GitHub clone are claimed.
+25 December 2026 | Local rehearsal
+A temporary Git bundle of the source was cloned into an empty folder on the configured Windows PC. An offline MySqlConnector 2.5.0 dependency was in the parent directory. The Release build reported zero errors and zero warnings. The 60 domain tests passed. A read-only query connected to the existing database. These steps together took approximately 30 seconds.
+
+A separate disposable schema was built with the same nine tables and example rows. The application rendered all six pages. The 42 workflow checks passed, including rejection of a duplicate payment and rollback of an invalid order. Saved totals included the original Rs 7,000 paid invoice, an additional Rs 5,750.75 paid invoice and an unpaid room-only invoice of Rs 3,000. The temporary schema and login were removed. The test repository was only a local fixture. This did not test GitHub publication, another computer or a live classroom presentation.
