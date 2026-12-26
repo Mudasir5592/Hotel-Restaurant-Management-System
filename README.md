@@ -23,8 +23,8 @@ This Windows app lets hotel staff book rooms, take food orders and prepare a sin
 Run these commands in PowerShell.
 
 ```powershell
-git clone https://github.com/Mudasir5592/Hotel-Restaurant-Management-System.git
-cd Hotel-Restaurant-Management-System
+git clone https://github.com/Mudasir5592/OOP-IDS-A-HotelRestaurantManagementSystem.git
+cd OOP-IDS-A-HotelRestaurantManagementSystem
 ```
 
 ## Set up MySQL
