@@ -42,10 +42,15 @@ internal class HotelStore
         var guest = new Guest(id == 0 ? 1 : id, name, phone);
         if (!guest.Phone.Any(char.IsDigit) || guest.Phone.Any(c => !char.IsDigit(c) && !"+ -()".Contains(c)))
             throw new ArgumentException("Enter a phone number using digits, spaces, +, - or parentheses.");
-        using var db = new SqlSession(connection);
+        using var db = new SqlSession(connection, id != 0);
         if (id == 0)
             return db.Insert("INSERT INTO Guest(Guest_Name,Phone) VALUES(@p0,@p1)", guest.GuestName, guest.Phone);
+        var saved = db.One("SELECT Guest_Name FROM Guest WHERE Guest_ID=@p0 FOR UPDATE", id);
+        if ((string)saved[0] != guest.GuestName &&
+            db.Read("SELECT 1 FROM Booking b JOIN Invoice i ON i.Booking_ID=b.Booking_ID WHERE b.Guest_ID=@p0 LIMIT 1", id).Rows.Count > 0)
+            throw new InvalidOperationException("This name is on an invoice. Edit the phone number or add a new guest.");
         db.Update("UPDATE Guest SET Guest_Name=@p0, Phone=@p1 WHERE Guest_ID=@p2", guest.GuestName, guest.Phone, id);
+        db.Commit();
         return id;
     }
 
@@ -53,21 +58,31 @@ internal class HotelStore
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(number);
         var room = new Room(id == 0 ? 1 : id, Hotel, number, rate);
-        using var db = new SqlSession(connection);
+        using var db = new SqlSession(connection, id != 0);
         if (id == 0)
             return db.Insert("INSERT INTO Room(Hotel_ID,Room_Number,Price_Per_Night) VALUES(@p0,@p1,@p2)", Hotel.HotelId, room.RoomNumber, rate);
+        var saved = db.One("SELECT Room_Number FROM Room WHERE Room_ID=@p0 FOR UPDATE", id);
+        if ((string)saved[0] != room.RoomNumber &&
+            db.Read("SELECT 1 FROM Booking b JOIN Invoice i ON i.Booking_ID=b.Booking_ID WHERE b.Room_ID=@p0 LIMIT 1", id).Rows.Count > 0)
+            throw new InvalidOperationException("This room number is on an invoice. Edit the rate or add a new room.");
         db.Update("UPDATE Room SET Room_Number=@p0,Price_Per_Night=@p1 WHERE Room_ID=@p2 AND Hotel_ID=@p3", room.RoomNumber, rate, id, Hotel.HotelId);
+        db.Commit();
         return id;
     }
 
     public int SaveItem(int id, string name, decimal price)
     {
         var item = new MenuItem(id == 0 ? 1 : id, Hotel.Restaurant, name, price);
-        using var db = new SqlSession(connection);
+        using var db = new SqlSession(connection, id != 0);
         int restaurant = Hotel.Restaurant.RestaurantId;
         if (id == 0)
             return db.Insert("INSERT INTO Menu_Item(Restaurant_ID,Item_Name,Price) VALUES(@p0,@p1,@p2)", restaurant, item.ItemName, price);
+        var saved = db.One("SELECT Item_Name FROM Menu_Item WHERE Item_ID=@p0 FOR UPDATE", id);
+        if ((string)saved[0] != item.ItemName &&
+            db.Read("SELECT 1 FROM Order_Item WHERE Item_ID=@p0 LIMIT 1", id).Rows.Count > 0)
+            throw new InvalidOperationException("This item is on an order. Edit the price or add a new item.");
         db.Update("UPDATE Menu_Item SET Item_Name=@p0,Price=@p1 WHERE Item_ID=@p2 AND Restaurant_ID=@p3", item.ItemName, price, id, restaurant);
+        db.Commit();
         return id;
     }
 
