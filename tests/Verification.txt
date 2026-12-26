@@ -119,3 +119,16 @@ Total per suite: 60/60 and 42/42. No tests on another PC or fresh GitHub clone a
 A temporary Git bundle of the source was cloned into an empty folder on the configured Windows PC. An offline MySqlConnector 2.5.0 dependency was in the parent directory. The Release build reported zero errors and zero warnings. The 60 domain tests passed. A read-only query connected to the existing database. These steps together took approximately 30 seconds.
 
 A separate disposable schema was built with the same nine tables and example rows. The application rendered all six pages. The 42 workflow checks passed, including rejection of a duplicate payment and rollback of an invalid order. Saved totals included the original Rs 7,000 paid invoice, an additional Rs 5,750.75 paid invoice and an unpaid room-only invoice of Rs 3,000. The temporary schema and login were removed. The test repository was only a local fixture. This did not test GitHub publication, another computer or a live classroom presentation.
+
+26 December 2026 | Regression checks on the configured Windows PC
+Release build with .NET 10 and MySQL 8.4. Zero warnings and zero errors.
+All 60 class checks and 56 workflow checks passed. The 56 include the original
+42 checks and 14 new checks. Six screens rendered in diagnostic mode.
+The new checks cover the booking lock, an unexpected change of booking,
+removing items, starting a new order, protecting the names on invoice 70,
+editing prices and phone numbers, and the last available desk date.
+
+In a separate test on the same PC, two connections tried to book the same
+room and dates five times. One request per pair succeeded. Two checkout
+requests produced one invoice. Two payment requests recorded one payment.
+All writes used temporary databases and logins, which were removed.

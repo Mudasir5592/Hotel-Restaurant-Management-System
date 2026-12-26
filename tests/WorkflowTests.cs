@@ -174,6 +174,61 @@ internal class WorkflowTests
         int highStay=store.Reserve(guest,high,start,start.AddDays(1),99999999.99m);
         Rejected<InvalidOperationException>(()=>store.PlaceOrder(highStay,start,new(){{tea,(1,250)}}),"Prevent unbillable order");
         Check(store.Summary(highStay).Food==0,"Failed order fully rolled back");
+        // A pending order must stay with its original guest.
+        var day=Field<DateTimePicker>("day");
+        day.Value=start.AddMonths(1);
+        var last=day.Value.AddDays(1);
+        int other=store.SaveGuest(0,"Second guest","020");
+        int a=store.Reserve(guest,7,day.Value,last,3000);
+        int b=store.Reserve(other,8,day.Value,last,3500);
+        Click("page4");
+        SelectOption("booking",a);
+        SelectOption("item",11);
+        Click("add");
+        Check(!Field<ComboBox>("booking").Enabled,"Lock booking while food is pending");
+        SelectOption("booking",b); // Simulate a change even with the selector disabled.
+        Click("order");
+        Check(Status.Contains("Booking changed") && store.Summary(a).Food==0 && store.Summary(b).Food==0,
+            "Reject changed booking without charging either guest");
+        SelectOption("booking",a);
+        Click("order");
+        Check(store.Summary(a).Food==450 && store.Summary(b).Food==0,"Charge only the chosen stay");
+        Check(Field<ComboBox>("booking").Enabled,"Unlock after saving");
+        SelectOption("booking",a);
+        SelectOption("item",11);
+        Click("add");
+        SelectOption("item",12);
+        Click("add");
+        Click("remove");
+        Check(!Field<ComboBox>("booking").Enabled,"Keep locked until the last line is removed");
+        Click("remove");
+        Check(Field<ComboBox>("booking").Enabled,"Unlock empty basket");
+        SelectOption("booking",b);
+        SelectOption("item",12);
+        Click("add");
+        Click("order");
+        Check(store.Summary(a).Food==450 && store.Summary(b).Food==100,"New basket can use a different stay");
+
+        string original=store.BillDetails(70);
+        Rejected<InvalidOperationException>(()=>store.SaveItem(11,"Replacement dish",490),"Keep ordered dish name");
+        Rejected<InvalidOperationException>(()=>store.SaveRoom(7,"104B",3200),"Keep billed room number");
+        Rejected<InvalidOperationException>(()=>store.SaveGuest(5,"Edited guest","12345"),"Keep billed guest name");
+        store.SaveItem(11,"Meal",490);
+        store.SaveRoom(7,"104",3200);
+        store.SaveGuest(5,"Demo Guest","12345");
+        Check(store.BillDetails(70)==original,"Reopened invoice matches after phone and price edits");
+        Check(store.Menu().AsEnumerable().Any(r=>(int)r[0]==11 && (decimal)r[2]==490)
+            && store.Rooms().AsEnumerable().Any(r=>(int)r[0]==7 && (decimal)r[2]==3200)
+            && store.Guests().AsEnumerable().Any(r=>(int)r[0]==5 && (string)r[2]=="12345"),
+            "Phone and price changes still save");
+        Click("page0");
+        day.Value=day.MaxDate;
+        Check(Field<DateTimePicker>("arrival").Value.Date==day.MaxDate.Date.AddDays(-1)
+            && Field<DateTimePicker>("departure").Value.Date==day.MaxDate.Date
+            && Field<ComboBox>("room").Items.Count>0,"Last desk date has a valid overnight stay");
+        day.Value=start;
+        Check(Field<DateTimePicker>("arrival").Value.Date==start && Field<ComboBox>("room").Items.Count>0,
+            "Return to ordinary dates");
         Console.WriteLine($"{passed} workflow checks passed");
         form.Close();
     }
