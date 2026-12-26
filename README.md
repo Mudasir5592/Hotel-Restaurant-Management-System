@@ -57,6 +57,8 @@ SOURCE database/checks.sql
 
 These queries read the data without changing it. For a new stay, add a fictional guest, book an available room, set the desk date within the stay and save a food order. Change the desk date to the departure date, create the invoice and view it before marking it paid. Entries persist. Use fictional data. A change of page or date clears unsaved edits.
 
+An order belongs to the booking selected when the first item was added. Remove all items to switch guests. Once a bill exists, the app keeps the guest name and room number. An ordered dish keeps its name. To sell another dish, add a new menu item. Phone numbers, nightly rates and menu prices can still be updated. These rules apply to edits made through the app.
+
 ## Tests and code map
 
 ```powershell
