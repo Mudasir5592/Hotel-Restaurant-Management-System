@@ -277,8 +277,8 @@ internal sealed class MainForm : Form
             ShowPage(page,$"Saved {noun} #{id}.");
         });
         ActionButton(edit,"new","New",19,257,270,36,()=>ShowPage(page),false);
-        LabelOn(edit,page==1?"Use the guest’s own phone number. Leading zeros are kept.":
-            "Price changes apply to new transactions. Earlier charges keep their saved prices.",
+        LabelOn(edit,page==1?"A billed name stays on the invoice. You can still edit the phone number.":
+            "You can edit prices. Add a new record to change a billed room number or an ordered dish name.",
             17,309,271,70,9.5f,false,gray);
     }
 
@@ -291,10 +291,13 @@ internal sealed class MainForm : Form
         Fill(guests,store.Guests().AsEnumerable(),r=>$"#{r["ID"]}  {r["Guest"]}  /  {r["Phone"]}");
         Caption("Check-in",115);
         var start=new DateTimePicker();
-        ConfigureDate(start,"arrival",Day,19,140,270);edit.Controls.Add(start);
+        // Leave one day for checkout. The final desk date is still usable for billing.
+        start.MaxDate=date.MaxDate.Date.AddDays(-1);
+        DateTime arrival=Day>start.MaxDate ? start.MaxDate : Day;
+        ConfigureDate(start,"arrival",arrival,19,140,270);edit.Controls.Add(start);
         Caption("Check-out",177);
         var end=new DateTimePicker();
-        ConfigureDate(end,"departure",Day.AddDays(1),19,202,270);edit.Controls.Add(end);
+        ConfigureDate(end,"departure",arrival.AddDays(1),19,202,270);edit.Controls.Add(end);
         Caption("Available rooms",240);
         var rooms=Choice("room",265);
         rooms.FormattingEnabled=true;
@@ -325,6 +328,7 @@ internal sealed class MainForm : Form
             int id=store.Reserve((int)Pick(guests)["ID"],(int)room["ID"],start.Value,end.Value,(decimal)room["Rate"]);
             ShowPage(0,$"Booking #{id} saved for room {room["Room"]}.");
         });
+        if (arrival!=Day) Message("Last available checkout date. Check-in is set to the previous day.");
         if (guests.Items.Count==0) Message("Add a guest on the Guests page first.");
     }
 
@@ -343,9 +347,19 @@ internal sealed class MainForm : Form
         var cart=new ListBox {Name="cart",IntegralHeight=false,HorizontalScrollbar=true};
         cart.SetBounds(19,222,270,91);edit.Controls.Add(cart);
         var basket=new Dictionary<int,(int Qty,decimal Price)>();
+        int? basketBooking=null;
+        int SelectedBooking()
+        {
+            int id=(int)Pick(stays)["ID"];
+            if (basketBooking.HasValue && basketBooking.Value!=id)
+                throw new InvalidOperationException("Booking changed. Remove the items before switching guests.");
+            return id;
+        }
         var sum=LabelOn(edit,"Rs 0.00",17,319,155,33,11,true,accent);
         void DisplayBasket()
         {
+            if (basket.Count==0) basketBooking=null;
+            stays.Enabled=basket.Count==0;
             cart.Items.Clear();
             foreach (var item in basket)
             {
@@ -356,9 +370,10 @@ internal sealed class MainForm : Form
             sum.Text=$"Rs {basket.Values.Sum(v=>v.Price*v.Qty):N2}";
         }
         ActionButton(edit,"add","Add to order",19,176,270,35,()=>{
-            Pick(stays);
+            int selected=SelectedBooking();
             DataRow r=Pick(menu);int id=(int)r["ID"];
             int total=checked((int)qty.Value+basket.GetValueOrDefault(id).Qty);
+            basketBooking=selected;
             basket[id]=(total,(decimal)r["Price"]);qty.Value=1;DisplayBasket();
         },false);
         ActionButton(edit,"remove","Remove",184,320,105,32,()=>{
@@ -366,7 +381,7 @@ internal sealed class MainForm : Form
             basket.Remove(basket.Keys.ElementAt(cart.SelectedIndex));DisplayBasket();
         },false);
         ActionButton(edit,"order","Save food order",19,367,270,41,()=>{
-            int id=store.PlaceOrder((int)Pick(stays)["ID"],Day.Add(DateTime.Now.TimeOfDay),basket);
+            int id=store.PlaceOrder(SelectedBooking(),Day.Add(DateTime.Now.TimeOfDay),basket);
             ShowPage(4,$"Saved order #{id}.");
         });
         if(stays.Items.Count==0)Message("No active stays on this date. Create a booking or choose a date within the stay.");
